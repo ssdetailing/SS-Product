@@ -11124,28 +11124,43 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cx = boxX + 22.0 * ratioX;
                 const cy_top = boxY + 7.5 * ratioY;
                 
+                const props = getResolvedPanelProperties(vals, style);
+                const isHardcodedStyle = (style === 'classical' || style === 'executive' || style === 'urban_balcony' || style === 'villa_balcony');
+
+                let postW = props ? props.postW : (isHardcodedStyle ? 1.5 : getPicketDimension(vals.postType, vals.postSize, vals.postW || 1.5));
+                let postH = props ? props.postH : (isHardcodedStyle ? 1.5 : getProfileDimension(vals.postType, vals.postSize, vals.postW || 1.5));
+                let postT = props ? props.postT : (isHardcodedStyle ? 0.1196 : getProfileThickness(vals.postType, vals.postSize, vals.postW || 0.12));
+
+                let topRailW = props ? props.topRailW : (isHardcodedStyle ? 1.5 : getPicketDimension(vals.topRailType, vals.topRailSize, vals.topRailH || 1.5));
+                let topRailH = props ? props.topRailH : (isHardcodedStyle ? 1.5 : getProfileDimension(vals.topRailType, vals.topRailSize, vals.topRailH || 1.5));
+                let topRailT = props ? props.topRailT : (isHardcodedStyle ? 0.0598 : getProfileThickness(vals.topRailType, vals.topRailSize, vals.topRailH || 0.12));
+
+                let midRailW = props ? props.midRailW : (isHardcodedStyle ? 1.5 : getPicketDimension(vals.midRailType, vals.midRailSize, vals.midRailH || 1.5));
+                let midRailH = props ? props.midRailH : (isHardcodedStyle ? 1.5 : getProfileDimension(vals.midRailType, vals.midRailSize, vals.midRailH || 1.5));
+                let midRailT = props ? props.midRailT : (isHardcodedStyle ? 0.0598 : getProfileThickness(vals.midRailType, vals.midRailSize, vals.midRailH || 0.12));
+
                 const hasMid = (style === 'villa_balcony' || (style === 'villa_custom' && vals.midRailType !== 'none'));
                 let trH = 1.5;
                 let trW = 1.5;
-                if (style === 'classical' || style === 'executive' || style === 'urban_balcony' || style === 'villa_balcony') {
+                if (isHardcodedStyle) {
                     trH = 1.5;
                     trW = 1.5;
                 } else {
                     if (hasMid) {
-                        trH = getProfileDimension(vals.midRailType, vals.midRailSize, vals.midRailH || 1.5);
-                        trW = getPicketDimension(vals.midRailType, vals.midRailSize, vals.midRailH || 1.5);
+                        trH = midRailH;
+                        trW = midRailW;
                     } else {
-                        trH = getProfileDimension(vals.topRailType, vals.topRailSize, vals.topRailH || 1.5);
-                        trW = getPicketDimension(vals.topRailType, vals.topRailSize, vals.topRailH || 1.5);
+                        trH = topRailH;
+                        trW = topRailW;
                     }
                 }
                 const trDrawW = trW * scale;
                 const trDrawH = trH * scale;
                 
                 const topRunnerLeft = cx - trDrawW / 2;
-                const postLeft = topRunnerLeft;
-                const postRight = topRunnerLeft + trDrawW;
-                const pDrawW = trDrawW; // Post aligns exactly under the top runner
+                const pDrawW = (isHardcodedStyle ? trW : postW) * scale;
+                const postLeft = cx - pDrawW / 2;
+                const postRight = cx + pDrawW / 2;
                 const fbY = cy_top + trDrawH;
                 
                 const fbX = postLeft + 0.3 * ratioX; // Shifted right so it aligns inside the post boundary
@@ -11200,7 +11215,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 doc.setFontSize(fontS);
                 
                 let runnerSizeText = "";
-                if (style === 'classical' || style === 'executive' || style === 'urban_balcony' || style === 'villa_balcony') {
+                if (isHardcodedStyle) {
                     runnerSizeText = "HSS 1 1/2x1 1/2x16GA";
                 } else {
                     if (hasMid) {
@@ -11213,7 +11228,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 runnerSizeText = formatToArchitecturalDesc(runnerSizeText);
                 
-                const rawPText = (style === 'classical' || style === 'executive' || style === 'urban_balcony' || style === 'villa_balcony') ? `HSS 1 1/2x1 1/2x11GA` : (vals.postSize === 'CUSTOM' ? resolveProfileDisplayName(vals.postType, vals.postSize, vals.postW, postW, postH, postT) : formatAiscSize(vals.postSize));
+                const rawPText = isHardcodedStyle ? `HSS 1 1/2x1 1/2x11GA` : (vals.postSize === 'CUSTOM' ? resolveProfileDisplayName(vals.postType, vals.postSize, vals.postW, postW, postH, postT) : formatAiscSize(vals.postSize));
                 const pSizeText = formatToArchitecturalDesc(rawPText);
                 
                 const meshGridW = vals.meshGridW !== undefined ? vals.meshGridW : 2.0;
