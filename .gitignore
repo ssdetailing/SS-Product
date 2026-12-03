@@ -6,3 +6,4 @@ scratch/
 *.zip
 *.log
 test_output_extracted/
+.firebase/

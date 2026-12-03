@@ -1,0 +1,30 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "**/.*",
+      "**/.*/**",
+      ".git/**",
+      ".firebase/**",
+      "**/node_modules/**",
+      "**/*.ps1",
+      "**/*.txt",
+      "**/*.log",
+      "**/*.md",
+      "**/*.bak",
+      "**/*.zip",
+      "test.html",
+      "test-fence.js",
+      "test_svg.js",
+      "test_output.pdf",
+      "test_output/**",
+      "test_output_extracted/**",
+      "scratch/**",
+      "scratch_rails/**",
+      "temp_extracted/**",
+      "temp_view_extracted/**"
+    ]
+  }
+}

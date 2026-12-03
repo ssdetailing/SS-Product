@@ -56,6 +56,20 @@ function formatToArchitecturalDesc(desc) {
     });
 }
 
+function formatFlatBarDesc(desc) {
+    if (typeof desc !== 'string' || !desc) return desc;
+    const match = desc.trim().match(/^FB\s*([0-9\s\/."'-]+?)\s*[xX*]\s*([0-9\s\/."'-]+)$/i);
+    if (!match) return desc;
+    const p1 = match[1].trim();
+    const p2 = match[2].trim();
+    const v1 = parseFractionOrDecimal(p1);
+    const v2 = parseFractionOrDecimal(p2);
+    if (v1 > 0 && v2 > 0 && v1 > v2) {
+        return `FB ${p2}x${p1}`;
+    }
+    return `FB ${p1}x${p2}`;
+}
+
 function formatFraction(val) {
     if (typeof val !== 'number' || isNaN(val)) return '0"';
     const totalSixteenths = Math.round(val * 16);
@@ -7029,10 +7043,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     .trim();
 
                 // FB / PL dimension formatting for FBOM: ThicknessXwidth instead of WidthXThickness
-                if (shapeCol === 'FB' || shapeCol === 'PL') {
+                if (shapeCol === 'PL') {
                     const parts = dimCol.split(/X/i);
                     if (parts.length === 2) {
                         dimCol = `${parts[1].trim()}X${parts[0].trim()}`;
+                    }
+                } else if (shapeCol === 'FB') {
+                    const parts = dimCol.split(/X/i);
+                    if (parts.length === 2) {
+                        const v0 = parseFractionOrDecimal(parts[0]);
+                        const v1 = parseFractionOrDecimal(parts[1]);
+                        if (v0 > 0 && v1 > 0 && v0 > v1) {
+                            dimCol = `${parts[1].trim()}X${parts[0].trim()}`;
+                        }
                     }
                 }
 
@@ -12568,12 +12591,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             bomItems.push({
                                 mark: looseFbMark,
                                 qty: effectiveQty,
-                                desc: `FB 1"x1/8"`,
+                                desc: `FB 1/8"x1"`,
                                 remark: "ATTACHED FB",
                                 len: formatFraction(actualFbHeight),
                                 weight: Math.round(fbWeight * 10) / 10,
                                 shape: 'FLAT_BAR',
-                                size: `1"x1/8"`,
+                                size: `1/8"x1"`,
                                 len_dec: actualFbHeight,
                                 grade: 'A36'
                             });
@@ -12967,12 +12990,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             bomItems.push({
                                 mark: hfbMarks[len],
                                 qty: fbHorizQty,
-                                desc: `FB 1"x1/8"`,
+                                desc: `FB 1/8"x1"`,
                                 remark: "MESH FRAME HORIZ",
                                 len: formatFraction(len),
                                 weight: Math.round(wValHoriz * 10) / 10,
                                 shape: 'FLAT_BAR',
-                                size: `1"x1/8"`,
+                                size: `1/8"x1"`,
                                 len_dec: len
                             });
                         });
@@ -12987,12 +13010,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             bomItems.push({
                                 mark: vertFbMark,
                                 qty: fbVertQty,
-                                desc: `FB 1"x1/8"`,
+                                desc: `FB 1/8"x1"`,
                                 remark: "MESH FRAME VERT",
                                 len: formatFraction(fbVertLen),
                                 weight: Math.round(wValVert * 10) / 10,
                                 shape: 'FLAT_BAR',
-                                size: `1"x1/8"`,
+                                size: `1/8"x1"`,
                                 len_dec: fbVertLen
                             });
                         }
@@ -13032,12 +13055,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         bomItems.push({
                             mark: meshFbMark,
                             remark: "EXTRA CORNER FB",
-                            desc: `FB 1"x1/8"`,
+                            desc: `FB 1/8"x1"`,
                             qty: 1 * assemblyQty,
                             len: formatFraction(fbHeight),
                             weight: Math.round(wValExtra * 10) / 10,
                             shape: 'FLAT_BAR',
-                            size: '1"x1/8"',
+                            size: '1/8"x1"',
                             len_dec: fbHeight
                         });
                     }
@@ -13377,12 +13400,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     bomItems.push({
                         mark: fbMark + "H",
                         qty: 2 * assemblyQty,
-                        desc: meshFbSize,
+                        desc: formatFlatBarDesc(meshFbSize),
                         remark: "MESH FRAME FB",
                         len: formatFraction(mOpeningW),
                         weight: Math.round(fbWtH * 10) / 10,
                         shape: 'FLAT_BAR',
-                        size: meshFbSize,
+                        size: formatFlatBarDesc(meshFbSize),
                         len_dec: mOpeningW
                     });
                     
@@ -13390,12 +13413,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     bomItems.push({
                         mark: fbMark + "V",
                         qty: 2 * assemblyQty,
-                        desc: meshFbSize,
+                        desc: formatFlatBarDesc(meshFbSize),
                         remark: "MESH FRAME FB",
                         len: formatFraction(mOpeningH),
                         weight: Math.round(fbWtV * 10) / 10,
                         shape: 'FLAT_BAR',
-                        size: meshFbSize,
+                        size: formatFlatBarDesc(meshFbSize),
                         len_dec: mOpeningH
                     });
                     
@@ -13711,8 +13734,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Piece Mark
                 drawCellText(item.mark, colX[1], colW[1], "center", false);
                 
-                // Description (raw size only, e.g. HSS 2x2x1/8)
-                const dText = formatToArchitecturalDesc(item.desc || "");
+                // Description (raw size only, e.g. HSS 2x2x1/8; FB as Thickness x Width)
+                const dText = formatFlatBarDesc(formatToArchitecturalDesc(item.desc || ""));
                 drawCellText(dText, colX[2], colW[2], "left");
                 
                 // Length
@@ -14152,6 +14175,17 @@ document.addEventListener('DOMContentLoaded', () => {
                         .replace(/^PL\s*/i, '')
                         .replace(/^FB\s*/i, '')
                         .trim();
+
+                    if (shapeCol === 'FB') {
+                        const parts = dimCol.split(/X/i);
+                        if (parts.length === 2) {
+                            const v0 = parseFractionOrDecimal(parts[0]);
+                            const v1 = parseFractionOrDecimal(parts[1]);
+                            if (v0 > 0 && v1 > 0 && v0 > v1) {
+                                dimCol = `${parts[1].trim()}X${parts[0].trim()}`;
+                            }
+                        }
+                    }
 
                     // Length: use formatted fraction (item.len)
                     const lengthCol = item.len;
@@ -15083,11 +15117,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             bomItems.push({
                                 mark: `c${drawingNo.toUpperCase()}`,
                                 remark: "ATTACHED FB",
-                                desc: `FB 1"x1/8"`,
+                                desc: `FB 1/8"x1"`,
                                 qty: 1,
                                 len: formatFraction(fbHeight),
                                 shape: 'FLAT_BAR',
-                                size: `1"x1/8"`
+                                size: `1/8"x1"`
                             });
                         }
                     }
@@ -15189,11 +15223,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                 bomItems.push({
                                     mark: hfbMarks[len],
                                     remark: "MESH FRAME HORIZ",
-                                    desc: `FB 1"x1/8"`,
+                                    desc: `FB 1/8"x1"`,
                                     qty: 2 * q,
                                     len: formatFraction(len),
                                     shape: 'FLAT_BAR',
-                                    size: '1"x1/8"',
+                                    size: '1/8"x1"',
                                     len_dec: len
                                 });
                             });
@@ -15209,11 +15243,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                 bomItems.push({
                                     mark: vertFbMark,
                                     remark: "MESH FRAME VERT",
-                                    desc: `FB 1"x1/8"`,
+                                    desc: `FB 1/8"x1"`,
                                     qty: vertQty,
                                     len: formatFraction(fbVertLen),
                                     shape: 'FLAT_BAR',
-                                    size: '1"x1/8"',
+                                    size: '1/8"x1"',
                                     len_dec: fbVertLen
                                 });
                             }
@@ -15246,11 +15280,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             bomItems.push({
                                 mark: meshFbMark,
                                 remark: "EXTRA CORNER FB",
-                                desc: `FB 1"x1/8"`,
+                                desc: `FB 1/8"x1"`,
                                 qty: 1,
                                 len: formatFraction(fbHeight),
                                 shape: 'FLAT_BAR',
-                                size: '1"x1/8"'
+                                size: '1/8"x1"'
                             });
                         }
                     }
@@ -15408,12 +15442,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     bomItems.push({
                         mark: fbMark + "H",
                         remark: "MESH FRAME FB",
-                        desc: meshFbSize,
+                        desc: formatFlatBarDesc(meshFbSize),
                         qty: 2,
                         len: formatFraction(mOpeningW),
                         weight: Math.round(fbWtH * 2 * 10) / 10,
                         shape: 'FLAT_BAR',
-                        size: meshFbSize,
+                        size: formatFlatBarDesc(meshFbSize),
                         len_dec: mOpeningW
                     });
                     
@@ -15421,12 +15455,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     bomItems.push({
                         mark: fbMark + "V",
                         remark: "MESH FRAME FB",
-                        desc: meshFbSize,
+                        desc: formatFlatBarDesc(meshFbSize),
                         qty: 2,
                         len: formatFraction(mOpeningH),
                         weight: Math.round(fbWtV * 2 * 10) / 10,
                         shape: 'FLAT_BAR',
-                        size: meshFbSize,
+                        size: formatFlatBarDesc(meshFbSize),
                         len_dec: mOpeningH
                     });
                     
@@ -15612,7 +15646,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tr.innerHTML = `
                 <td style="padding: 6px 8px; font-family: 'JetBrains Mono', monospace; font-weight: bold; color: var(--accent-primary);">${item.mark}</td>
                 <td style="padding: 6px 8px; font-weight: 500;">${item.remark}</td>
-                <td style="padding: 6px 8px; color: var(--text-dim);">${item.desc}</td>
+                <td style="padding: 6px 8px; color: var(--text-dim);">${formatFlatBarDesc(item.desc || '')}</td>
                 <td style="padding: 6px 8px; text-align: center;">${item.qty}</td>
                 <td style="padding: 6px 8px; text-align: right; font-weight: bold; font-family: 'JetBrains Mono', monospace; color: var(--accent-secondary);">${item.len}</td>
             `;
