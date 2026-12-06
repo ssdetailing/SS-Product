@@ -1954,7 +1954,7 @@ document.addEventListener('DOMContentLoaded', () => {
             debugContainer.setAttribute('style', 'position: fixed; bottom: 80px; right: 24px; width: 320px; max-height: 220px; overflow-y: auto; background: rgba(10, 15, 20, 0.95); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: \"JetBrains Mono\", monospace; font-size: 10px; color: #fff; z-index: 99999; box-shadow: 0 10px 30px rgba(0,0,0,0.5); pointer-events: none; opacity: 0.9;');
             document.body.appendChild(debugContainer);
         }
-        const color = type === "success" ? "#00ff88" : (type === "error" ? "#ff4444" : "#00d4ff");
+        const color = type === "success" ? "#9DDBAE" : (type === "error" ? "#ff4444" : "#9DDBAE");
         const logLine = document.createElement('div');
         logLine.style.marginBottom = "4px";
         logLine.style.borderBottom = "1px solid rgba(255,255,255,0.05)";
@@ -2433,8 +2433,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 pdfIframe.classList.remove('hidden');
                 togglePdfPreviewBtn.classList.add('active');
                 togglePdfPreviewBtn.querySelector('span').textContent = "PDF Preview On";
-                togglePdfPreviewBtn.style.backgroundColor = 'rgba(255, 159, 67, 0.2)';
-                togglePdfPreviewBtn.style.borderColor = '#ff9f43';
+                togglePdfPreviewBtn.style.backgroundColor = 'rgba(27, 67, 50, 0.45)';
+                togglePdfPreviewBtn.style.borderColor = 'var(--highlight)';
                 updatePdfPreview();
             } else {
                 // Show SVG container, hide iframe
@@ -2843,12 +2843,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 `Balcony ${getSetLetter(balconyWizardState.activeSetIdx)} (Total: ${balconyWizardState.sets.length})`;
 
             let wizardHtml = `
-                <div class="balcony-wizard-card" style="background: rgba(0, 212, 255, 0.04); border: 1px solid rgba(0, 212, 255, 0.25); border-radius: 8px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.25); grid-column: span 2;">
+                <div class="balcony-wizard-card" style="background: rgba(157, 219, 174, 0.06); border: 1px solid rgba(157, 219, 174, 0.28); border-radius: 10px; padding: 14px; margin-bottom: 0;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <h4 style="margin: 0; color: #00d4ff; font-family: 'Outfit', sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center;">
+                        <h4 style="margin: 0; color: var(--highlight); font-family: 'Inter', sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center;">
                             <i data-lucide="layers" style="width: 16px; height: 16px; margin-right: 6px;"></i> Balcony Rail Configurator
                         </h4>
-                        <span style="font-size: 11px; background: rgba(0,212,255,0.15); color: #00d4ff; padding: 2px 8px; border-radius: 12px; font-weight: bold;">
+                        <span style="font-size: 11px; background: rgba(157, 219, 174, 0.16); color: var(--highlight); padding: 2px 8px; border-radius: 12px; font-weight: bold;">
                             ${badgeText}
                         </span>
                     </div>
@@ -2870,7 +2870,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             Delete
                         </button>
                     ` : ''}
-                    <button id="wiz-add-set-btn" class="btn primary" style="padding: 4px 10px; font-size: 14px; background: var(--accent-primary); color: #000; border-radius: 6px; border: none; font-weight: bold; cursor: pointer;" title="Start New Balcony (Draft)">
+                    <button id="wiz-add-set-btn" class="btn primary" style="padding: 4px 10px; font-size: 14px; background: var(--brand); color: var(--brand-ink); border-radius: 6px; border: none; font-weight: bold; cursor: pointer;" title="Start New Balcony (Draft)">
                         +
                     </button>
                 </div>
@@ -2896,13 +2896,13 @@ document.addEventListener('DOMContentLoaded', () => {
             // Panel view tabs (Main, Left Return, Right Return)
             wizardHtml += `
                 <div style="display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 12px; gap: 4px;">
-                    <button class="wiz-tab-btn ${balconyWizardState.activePanelType === 'main' ? 'active' : ''} ${!activeSet.main ? 'disabled-tab' : ''}" data-panel="main" style="flex: 1; padding: 6px; font-size: 11px; font-weight: bold; background: transparent; border: none; border-bottom: 2px solid ${balconyWizardState.activePanelType === 'main' ? '#00d4ff' : 'transparent'}; color: ${balconyWizardState.activePanelType === 'main' ? '#00d4ff' : 'var(--text-dim)'}; cursor: pointer; text-transform: uppercase; ${!activeSet.main ? 'opacity: 0.4;' : ''}">
+                    <button class="wiz-tab-btn ${balconyWizardState.activePanelType === 'main' ? 'active' : ''} ${!activeSet.main ? 'disabled-tab' : ''}" data-panel="main" style="flex: 1; padding: 6px; font-size: 11px; font-weight: bold; background: transparent; border: none; border-bottom: 2px solid ${balconyWizardState.activePanelType === 'main' ? 'var(--highlight)' : 'transparent'}; color: ${balconyWizardState.activePanelType === 'main' ? 'var(--highlight)' : 'var(--text-dim)'}; cursor: pointer; text-transform: uppercase; ${!activeSet.main ? 'opacity: 0.4;' : ''}">
                         Main (${activeSet.main ? `${baseDwg}.0` : 'None'})
                     </button>
-                    <button class="wiz-tab-btn ${balconyWizardState.activePanelType === 'leftReturn' ? 'active' : ''} ${!activeSet.leftReturn ? 'disabled-tab' : ''}" data-panel="leftReturn" style="flex: 1; padding: 6px; font-size: 11px; font-weight: bold; background: transparent; border: none; border-bottom: 2px solid ${balconyWizardState.activePanelType === 'leftReturn' ? '#00d4ff' : 'transparent'}; color: ${balconyWizardState.activePanelType === 'leftReturn' ? '#00d4ff' : 'var(--text-dim)'}; cursor: pointer; text-transform: uppercase; ${!activeSet.leftReturn ? 'opacity: 0.4;' : ''}">
+                    <button class="wiz-tab-btn ${balconyWizardState.activePanelType === 'leftReturn' ? 'active' : ''} ${!activeSet.leftReturn ? 'disabled-tab' : ''}" data-panel="leftReturn" style="flex: 1; padding: 6px; font-size: 11px; font-weight: bold; background: transparent; border: none; border-bottom: 2px solid ${balconyWizardState.activePanelType === 'leftReturn' ? 'var(--highlight)' : 'transparent'}; color: ${balconyWizardState.activePanelType === 'leftReturn' ? 'var(--highlight)' : 'var(--text-dim)'}; cursor: pointer; text-transform: uppercase; ${!activeSet.leftReturn ? 'opacity: 0.4;' : ''}">
                         Left return (${activeSet.leftReturn ? leftReturnDwg : 'None'})
                     </button>
-                    <button class="wiz-tab-btn ${balconyWizardState.activePanelType === 'rightReturn' ? 'active' : ''} ${!activeSet.rightReturn ? 'disabled-tab' : ''}" data-panel="rightReturn" style="flex: 1; padding: 6px; font-size: 11px; font-weight: bold; background: transparent; border: none; border-bottom: 2px solid ${balconyWizardState.activePanelType === 'rightReturn' ? '#00d4ff' : 'transparent'}; color: ${balconyWizardState.activePanelType === 'rightReturn' ? '#00d4ff' : 'var(--text-dim)'}; cursor: pointer; text-transform: uppercase; ${!activeSet.rightReturn ? 'opacity: 0.4;' : ''}">
+                    <button class="wiz-tab-btn ${balconyWizardState.activePanelType === 'rightReturn' ? 'active' : ''} ${!activeSet.rightReturn ? 'disabled-tab' : ''}" data-panel="rightReturn" style="flex: 1; padding: 6px; font-size: 11px; font-weight: bold; background: transparent; border: none; border-bottom: 2px solid ${balconyWizardState.activePanelType === 'rightReturn' ? 'var(--highlight)' : 'transparent'}; color: ${balconyWizardState.activePanelType === 'rightReturn' ? 'var(--highlight)' : 'var(--text-dim)'}; cursor: pointer; text-transform: uppercase; ${!activeSet.rightReturn ? 'opacity: 0.4;' : ''}">
                         Right return (${activeSet.rightReturn ? rightReturnDwg : 'None'})
                     </button>
                 </div>
@@ -2914,7 +2914,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (balconyWizardState.tempSet) {
                 const draftLetter = getSetLetter(balconyWizardState.activeSetIdx);
                 wizardHtml += `
-                    <div style="background: rgba(255, 170, 0, 0.1); border: 1px solid rgba(255, 170, 0, 0.3); padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; font-size: 11px; color: #ffaa00; font-weight: bold; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="background: rgba(157, 219, 174, 0.1); border: 1px solid rgba(157, 219, 174, 0.35); padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; font-size: 11px; color: var(--highlight); font-weight: bold; display: flex; align-items: center; justify-content: space-between;">
                         <span>DRAFT BALCONY ${draftLetter}</span>
                         <div style="display: flex; gap: 4px;">
                             <button id="wiz-save-draft-btn" class="btn success" style="padding: 2px 6px; font-size: 10px; background: #00ff88; color: #000; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">SAVE</button>
@@ -2926,7 +2926,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (balconyWizardState.step === 'main') {
                 wizardHtml += `
-                    <div style="font-weight: bold; margin-bottom: 4px; color: #00d4ff;">Step 1: Main Panel</div>
+                    <div style="font-weight: bold; margin-bottom: 4px; color: var(--highlight);">Step 1: Main Panel</div>
                     <div style="color: var(--text-dim); margin-bottom: 8px;">Configure the Main Balcony Railing (${baseDwg}.0) below, then click save.</div>
                     <button id="wiz-save-main-btn" class="btn success" style="width: 100%; padding: 8px; font-size: 12px; font-weight: bold; background: #00ff88; color: #000; border-radius: 6px; border: none; cursor: pointer;">
                         Save Main Panel & Continue
@@ -2937,7 +2937,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div style="font-weight: bold; margin-bottom: 4px; color: #00ff88;">Add Left Return?</div>
                     <div style="color: var(--text-dim); margin-bottom: 8px;">Would you like to add a Left Return for Balcony ${getSetLetter(balconyWizardState.activeSetIdx)}?</div>
                     <div style="display: flex; gap: 8px;">
-                        <button id="wiz-add-r1-btn" class="btn primary" style="flex: 1; padding: 8px; font-weight: bold; background: #00d4ff; color: #000; border: none; border-radius: 6px; cursor: pointer;">
+                        <button id="wiz-add-r1-btn" class="btn primary" style="flex: 1; padding: 8px; font-weight: bold; background: var(--brand); color: var(--brand-ink); border: none; border-radius: 6px; cursor: pointer;">
                             Yes, Add Left Return
                         </button>
                         <button id="wiz-skip-r1-btn" class="btn secondary" style="flex: 1; padding: 8px; font-weight: bold; background: transparent; border: 1px solid var(--border-color); color: #fff; border-radius: 6px; cursor: pointer;">
@@ -2947,7 +2947,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             } else if (balconyWizardState.step === 'edit_leftReturn') {
                 wizardHtml += `
-                    <div style="font-weight: bold; margin-bottom: 4px; color: #00d4ff;">Step 2: Edit Left Return</div>
+                    <div style="font-weight: bold; margin-bottom: 4px; color: var(--highlight);">Step 2: Edit Left Return</div>
                     <div style="color: var(--text-dim); margin-bottom: 8px;">Configure the Left Return (${baseDwg}.2) below.</div>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <button id="wiz-save-r1-btn" class="btn success" style="width: 100%; padding: 8px; font-size: 12px; font-weight: bold; background: #00ff88; color: #000; border-radius: 6px; border: none; cursor: pointer;">
@@ -2963,7 +2963,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div style="font-weight: bold; margin-bottom: 4px; color: #00ff88;">Add Right Return?</div>
                     <div style="color: var(--text-dim); margin-bottom: 8px;">Would you like to add a Right Return for Balcony ${getSetLetter(balconyWizardState.activeSetIdx)}?</div>
                     <div style="display: flex; gap: 8px;">
-                        <button id="wiz-add-r2-btn" class="btn primary" style="flex: 1; padding: 8px; font-weight: bold; background: #00d4ff; color: #000; border: none; border-radius: 6px; cursor: pointer;">
+                        <button id="wiz-add-r2-btn" class="btn primary" style="flex: 1; padding: 8px; font-weight: bold; background: var(--brand); color: var(--brand-ink); border: none; border-radius: 6px; cursor: pointer;">
                             Yes, Add Right Return
                         </button>
                         <button id="wiz-skip-r2-btn" class="btn secondary" style="flex: 1; padding: 8px; font-weight: bold; background: transparent; border: 1px solid var(--border-color); color: #fff; border-radius: 6px; cursor: pointer;">
@@ -2973,7 +2973,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             } else if (balconyWizardState.step === 'edit_rightReturn') {
                 wizardHtml += `
-                    <div style="font-weight: bold; margin-bottom: 4px; color: #00d4ff;">Step 3: Edit Right Return</div>
+                    <div style="font-weight: bold; margin-bottom: 4px; color: var(--highlight);">Step 3: Edit Right Return</div>
                     <div style="color: var(--text-dim); margin-bottom: 8px;">Configure the Right Return below.</div>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <button id="wiz-save-r2-btn" class="btn success" style="width: 100%; padding: 8px; font-size: 12px; font-weight: bold; background: #00ff88; color: #000; border-radius: 6px; border: none; cursor: pointer;">
@@ -2993,7 +2993,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         ${!balconyWizardState.tempSet ? `
-                            <button id="wiz-start-draft-btn" class="btn primary" style="width: 100%; padding: 8px; font-size: 12px; font-weight: bold; background: #00d4ff; color: #000; border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <button id="wiz-start-draft-btn" class="btn primary" style="width: 100%; padding: 8px; font-size: 12px; font-weight: bold; background: var(--brand); color: var(--brand-ink); border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
                                 <span style="font-size: 16px; font-weight: bold; line-height: 1;">+</span> NEW BALCONY
                             </button>
                         ` : ''}
@@ -3012,7 +3012,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             wizardHtml += `</div></div>`;
 
-            let html = '<div class="inputs-grid">' + wizardHtml;
+            let html = '<div class="spec-stack">' + wizardHtml;
             
             const activePanel = balconyWizardState.activePanelType;
             const panelObj = (activePanel === 'main' || (activePanel && activePanel.startsWith('loose'))) ? activeSet.main : (activePanel === 'leftReturn' ? activeSet.leftReturn : activeSet.rightReturn);
@@ -3022,8 +3022,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const addBtnId = activePanel === 'main' ? 'wiz-warning-add-main-btn' : (activePanel === 'leftReturn' ? 'wiz-warning-add-left-btn' : 'wiz-warning-add-right-btn');
                 html += `
                     <div style="grid-column: span 2; background: rgba(255, 170, 0, 0.05); border: 1px dashed rgba(255, 170, 0, 0.3); border-radius: 8px; padding: 24px; text-align: center; margin-top: 10px;">
-                        <i data-lucide="alert-triangle" style="width: 32px; height: 32px; color: #ffaa00; margin: 0 auto 12px; display: block;"></i>
-                        <h4 style="margin: 0 0 8px; color: #ffaa00; font-family: 'Outfit', sans-serif;">${panelLabel} is not added/active</h4>
+                        <i data-lucide="alert-triangle" style="width: 32px; height: 32px; color: var(--highlight); margin: 0 auto 12px; display: block;"></i>
+                        <h4 style="margin: 0 0 8px; color: var(--highlight); font-family: 'Inter', sans-serif;">${panelLabel} is not added/active</h4>
                         <p style="margin: 0 0 16px; font-size: 13px; color: var(--text-dim);">This panel is currently deleted/not active. To design or edit it, add it to this balcony.</p>
                         <button id="${addBtnId}" class="btn success" style="padding: 8px 16px; font-size: 13px; font-weight: bold; background: #00ff88; color: #000; border-radius: 6px; border: none; cursor: pointer;">
                             Add ${panelLabel}
@@ -3032,6 +3032,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             } else {
                 // Style Selection (Exact Requested Order)
+                html += `<section class="spec-card"><h3 class="spec-card-title">Style</h3><div class="inputs-grid">`;
                 html += generateSelectInput('Rail Style', 'railStyle', [
                     { val: 'classical', lbl: 'Classical Style (Preset)' },
                     { val: 'executive', lbl: 'Executive Style (Preset)' },
@@ -3042,10 +3043,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     { val: 'urban_custom', lbl: 'Urban Style Custom' },
                     { val: 'villa_custom', lbl: 'Villa Style Custom' }
                 ], panelObj.railStyle || 'classical');
+                html += `</div></section>`;
 
                 // Length
+                html += `<section class="spec-card"><h3 class="spec-card-title">Dimensions</h3><div class="inputs-grid">`;
                 html += generateNumInput('Total Length (in)', 'length', 120);
+                html += `</div></section>`;
 
+                html += `<section class="spec-card"><h3 class="spec-card-title">Posts and returns</h3><div class="inputs-grid">`;
                 // Return Toggles (only visible on Main Panel inputs)
                 if (activePanel === 'main') {
                     html += generateSelectInput('Include Left Return', 'wizLeftReturnToggle', [
@@ -3115,13 +3120,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     <input type="checkbox" id="inp-includeBasePlates" style="width: 16px; height: 16px; cursor: pointer;">
                     <label for="inp-includeBasePlates" style="margin: 0; cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 500; font-size: 13px; color: var(--text-color);">
                         <span>Include</span>
-                        <span id="lnk-editBasePlate" style="color: var(--primary-color, #3FC8BB); text-decoration: underline; font-weight: bold; cursor: pointer;">Base Plate</span>
+                        <span id="lnk-editBasePlate" style="color: var(--highlight); text-decoration: underline; font-weight: bold; cursor: pointer;">Base Plate</span>
                     </label>
                 </div>
                 `;
+                html += `</div></section>`;
 
                 // Custom Options Wrapper
-                html += `<div id="grp-rail-catalog-custom-options" class="hidden" style="grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color);">`;
+                html += `<div id="grp-rail-catalog-custom-options" class="spec-card hidden" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">`;
+                html += `<h3 class="spec-card-title" style="grid-column: span 2;">Profiles</h3>`;
                 
                 // Heights & Runner options (only visible for custom styles)
                 html += `<div id="grp-rail-runner-custom-options" class="inputs-subgrid" style="grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">`;
@@ -4434,7 +4441,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <input type="number" id="inp-custom-hole-d" value="0.875" step="0.01" style="width: 100%; box-sizing: border-box; background: #0f131a; color: #fff; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 10px; font-size: 13px;">
                         </div>
                     </div>
-                    <button type="button" id="btn-custom-add-hole" class="btn primary" style="width: 100%; padding: 8px; font-weight: bold; background: #00d4ff; color: #000; border: none; border-radius: 6px; cursor: pointer;">Add Hole</button>
+                    <button type="button" id="btn-custom-add-hole" class="btn primary" style="width: 100%; padding: 8px; font-weight: bold; background: var(--brand); color: var(--brand-ink); border: none; border-radius: 6px; cursor: pointer;">Add Hole</button>
                 </div>
                 `;
             } else {

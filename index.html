@@ -39,8 +39,8 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QIW RAIL BUILDER v1.1 - Clean Grid</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>SSD Railed</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -104,13 +104,23 @@
 </head>
 <body class="dark-mode">
     <div id="app">
+        <header class="app-header">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <i data-lucide="ferris-wheel"></i>
+                </span>
+                <div class="brand-copy">
+                    <p class="brand-kicker">Steel railing</p>
+                    <h1>SSD Railed<span>v1.0</span></h1>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <span class="dot pulse"></span> Engineering Engine Ready
+            </div>
+        </header>
+        <div class="workspace">
         <!-- Sidebar -->
         <aside class="sidebar">
-            <header class="logo">
-                <i data-lucide="ferris-wheel"></i>
-                <h1>QIW RAIL BUILDER<span>v1.0</span></h1>
-            </header>
-
             <div class="sidebar-content">
                 <!-- Shapes Mode Controls -->
                 <section id="shapes-controls" class="control-panel">
@@ -126,14 +136,6 @@
                     </div>
 
 
-                    <div class="action-group">
-                        <button id="generate-dxf" class="btn primary">
-                            <i data-lucide="download"></i> Download DXF
-                        </button>
-                        <button id="generate-pdf" class="btn secondary">
-                            <i data-lucide="file-text"></i> Export Drawing
-                        </button>
-                    </div>
                 </section>
 
                 <!-- Sketch Mode Controls -->
@@ -364,11 +366,17 @@
                 </section>
             </div>
 
-            <footer class="sidebar-footer">
-                <div class="status-indicator">
-                    <span class="dot pulse"></span> Engineering Engine Ready
+            <div class="outputs-card">
+                <h2>Outputs</h2>
+                <div class="action-group">
+                    <button id="generate-dxf" class="btn primary">
+                        <i data-lucide="download"></i> Download DXF
+                    </button>
+                    <button id="generate-pdf" class="btn secondary">
+                        <i data-lucide="file-text"></i> Export Drawing
+                    </button>
                 </div>
-            </footer>
+            </div>
         </aside>
 
         <!-- Main Viewport -->
@@ -376,14 +384,14 @@
             <!-- CAD Preview (SVG Container) -->
              <div id="cad-view" class="viewport-layer">
                 <div class="view-header">
-                    <span class="view-title">Dynamic Preview</span>
+                    <span class="view-title">Elevation</span>
                     <div class="view-actions" style="display: flex; align-items: center; gap: 15px;">
                         <!-- Zoom Controls -->
                         <div class="zoom-controls" style="display: flex; gap: 6px; align-items: center; margin-right: 10px;">
                             <button id="zoom-out" class="btn secondary" style="padding: 6px 10px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center;" title="Zoom Out">
                                 <i data-lucide="zoom-out" style="width: 14px; height: 14px;"></i>
                             </button>
-                            <span id="zoom-value" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; min-width: 45px; text-align: center; color: var(--accent-primary);">100%</span>
+                            <span id="zoom-value" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; min-width: 45px; text-align: center; color: var(--highlight);">100%</span>
                             <button id="zoom-in" class="btn secondary" style="padding: 6px 10px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center;" title="Zoom In">
                                 <i data-lucide="zoom-in" style="width: 14px; height: 14px;"></i>
                             </button>
@@ -391,13 +399,13 @@
                                 <i data-lucide="maximize-2" style="width: 14px; height: 14px;"></i>
                             </button>
                         </div>
-                        <button id="toggle-pdf-preview" class="btn secondary" style="padding: 6px 12px; font-size: 0.8rem; border-color: #ff9f43; color: #ff9f43; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Toggle real-time PDF blueprint preview">
+                        <button id="toggle-pdf-preview" class="btn secondary tool-toggle" style="padding: 6px 12px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Toggle real-time PDF blueprint preview">
                             <i data-lucide="file-text"></i> <span>PDF Preview Off</span>
                         </button>
-                        <button id="toggle-pan-mode" class="btn secondary" style="padding: 6px 12px; font-size: 0.8rem; border-color: var(--accent-secondary); color: var(--accent-secondary); display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Pan Viewport (AutoCAD style)">
+                        <button id="toggle-pan-mode" class="btn secondary tool-toggle" style="padding: 6px 12px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Pan Viewport (AutoCAD style)">
                             <i data-lucide="hand"></i> <span>Pan View Off</span>
                         </button>
-                        <button id="btn-advance-features" class="btn secondary" style="padding: 6px 12px; font-size: 0.8rem; border-color: var(--accent-primary); color: var(--accent-primary); display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Toggle Advanced Features Panel">
+                        <button id="btn-advance-features" class="btn secondary tool-toggle" style="padding: 6px 12px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Toggle Advanced Features Panel">
                             <i data-lucide="settings"></i> <span>Advance Features</span>
                         </button>
                         <div class="view-stats">
@@ -410,8 +418,8 @@
                 <!-- Floating BOM & Piece Marks Preview Panel -->
                 <div id="bom-preview-panel" style="background: rgba(26, 30, 38, 0.85); backdrop-filter: blur(10px); border-top: 1px solid var(--border-color); padding: 12px 20px; z-index: 10; display: flex; flex-direction: column; gap: 8px; max-height: 200px; transition: max-height 0.3s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 6px;">
-                        <span style="font-weight: 600; color: var(--accent-secondary); font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
-                            <i data-lucide="list-ordered" style="width: 15px; height: 15px; color: var(--accent-secondary);"></i> Piece Marks & Final Cut Dimensions (BOM)
+                        <span style="font-weight: 600; color: var(--highlight); font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+                            <i data-lucide="list-ordered" style="width: 15px; height: 15px; color: var(--highlight);"></i> Piece Marks & Final Cut Dimensions (BOM)
                         </span>
                         <button id="btn-toggle-bom" style="background: none; border: none; color: var(--text-dim); cursor: pointer; display: flex; align-items: center; font-size: 0.75rem; gap: 4px; padding: 2px 6px; outline: none;">
                             <span id="bom-toggle-text">Collapse</span> <i data-lucide="chevron-down" id="bom-chevron" style="width: 14px; height: 14px; transition: transform 0.2s;"></i>
@@ -421,11 +429,11 @@
                         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.75rem; font-family: 'Inter', sans-serif;">
                             <thead>
                                 <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-dim); font-weight: 600;">
-                                    <th style="padding: 6px 8px; font-family: 'JetBrains Mono', monospace; color: var(--accent-primary); width: 120px;">PIECE MARK</th>
+                                    <th style="padding: 6px 8px; font-family: 'JetBrains Mono', monospace; color: var(--highlight); width: 120px;">PIECE MARK</th>
                                     <th style="padding: 6px 8px; width: 150px;">COMPONENT</th>
                                     <th style="padding: 6px 8px;">DESCRIPTION / AISC SIZE</th>
                                     <th style="padding: 6px 8px; text-align: center; width: 80px;">QTY</th>
-                                    <th style="padding: 6px 8px; text-align: right; color: var(--accent-secondary); width: 150px;">FINAL CUT LENGTH</th>
+                                    <th style="padding: 6px 8px; text-align: right; color: var(--highlight); width: 150px;">FINAL CUT LENGTH</th>
                                 </tr>
                             </thead>
                             <tbody id="bom-preview-body">
@@ -435,9 +443,9 @@
                     </div>
                 </div>
                 <!-- Floating Advance Features Control Panel -->
-                <div id="advance-features-panel" class="hidden" style="position: absolute; top: 60px; right: 20px; z-index: 100; background: rgba(30, 30, 40, 0.95); backdrop-filter: blur(10px); border: 1px solid var(--accent-primary); border-radius: 8px; padding: 16px; width: 220px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); font-family: 'Inter', sans-serif;">
+                <div id="advance-features-panel" class="hidden" style="position: absolute; top: 60px; right: 20px; z-index: 100; background: rgba(22, 28, 25, 0.96); backdrop-filter: blur(10px); border: 1px solid var(--highlight); border-radius: 8px; padding: 16px; width: 220px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); font-family: 'Inter', sans-serif;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 6px;">
-                        <span style="font-weight: 600; color: var(--accent-primary); font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
+                        <span style="font-weight: 600; color: var(--highlight); font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
                             <i data-lucide="sliders" style="width: 14px; height: 14px;"></i> <span>Advance Features</span>
                         </span>
                     </div>
@@ -451,7 +459,7 @@
                             <span>4" at free end</span>
                         </label>
                         <div style="border-top: 1px dashed rgba(255,255,255,0.15); margin-top: 4px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px;">
-                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--accent-primary, #3FC8BB); font-weight: 600; font-size: 0.8rem; user-select: none;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--highlight); font-weight: 600; font-size: 0.8rem; user-select: none;">
                                 <input type="checkbox" id="chk-loose-post-mode" style="width: 14px; height: 14px; cursor: pointer;" />
                                 <span>Loose Post Mode</span>
                             </label>
@@ -460,31 +468,31 @@
                     </div>
                 </div>
                 <!-- Floating AutoCAD Dimensioning Control Panel -->
-                <div id="autocad-dim-toolbar" class="hidden" style="position: absolute; top: 60px; right: 20px; z-index: 100; background: rgba(30, 30, 40, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(0, 212, 255, 0.25); border-radius: 8px; padding: 12px; width: 250px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); font-family: 'Inter', sans-serif;">
+                <div id="autocad-dim-toolbar" class="hidden" style="position: absolute; top: 60px; right: 20px; z-index: 100; background: rgba(22, 28, 25, 0.96); backdrop-filter: blur(10px); border: 1px solid rgba(157, 219, 174, 0.35); border-radius: 8px; padding: 12px; width: 250px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); font-family: 'Inter', sans-serif;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 6px;">
-                        <span style="font-weight: 600; color: #00d4ff; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
+                        <span style="font-weight: 600; color: var(--highlight); font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
                             <i data-lucide="ruler" style="width: 14px; height: 14px;"></i> <span id="autocad-dim-panel-title">AutoCAD Dimensioning</span>
                         </span>
                     </div>
                     <div style="margin-bottom: 8px;">
                         <label style="font-size: 0.7rem; color: rgba(255, 255, 255, 0.7); display: block; margin-bottom: 2px;">Text Override</label>
-                        <input type="text" id="dim-text-override" placeholder="Leave blank for auto" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 4px; padding: 5px; color: #fff; font-size: 0.75rem; box-sizing: border-box; outline: none;">
+                        <input type="text" id="dim-text-override" placeholder="Leave blank for auto" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(157, 219, 174, 0.28); border-radius: 4px; padding: 5px; color: #fff; font-size: 0.75rem; box-sizing: border-box; outline: none;">
                     </div>
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                        <span style="font-size: 0.7rem; color: rgba(255, 255, 255, 0.7);">Font Size: <span id="dim-font-size-val" style="font-family: 'JetBrains Mono', monospace; color: #00d4ff; font-weight: bold;">12px</span></span>
+                        <span style="font-size: 0.7rem; color: rgba(255, 255, 255, 0.7);">Font Size: <span id="dim-font-size-val" style="font-family: 'JetBrains Mono', monospace; color: var(--highlight); font-weight: bold;">12px</span></span>
                         <div style="display: flex; gap: 4px;">
                             <button id="dim-font-dec" class="btn secondary" style="padding: 1px 6px; font-size: 0.7rem; min-width: 24px; cursor: pointer; border-color: rgba(255,255,255,0.15);" title="Decrease Text Size">A-</button>
                             <button id="dim-font-inc" class="btn secondary" style="padding: 1px 6px; font-size: 0.7rem; min-width: 24px; cursor: pointer; border-color: rgba(255,255,255,0.15);" title="Increase Text Size">A+</button>
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                        <span style="font-size: 0.7rem; color: rgba(255, 255, 255, 0.7);">Text Gap: <span id="dim-text-gap-val" style="font-family: 'JetBrains Mono', monospace; color: #00d4ff; font-weight: bold;">8px</span></span>
+                        <span style="font-size: 0.7rem; color: rgba(255, 255, 255, 0.7);">Text Gap: <span id="dim-text-gap-val" style="font-family: 'JetBrains Mono', monospace; color: var(--highlight); font-weight: bold;">8px</span></span>
                         <div style="display: flex; gap: 4px;">
                             <button id="dim-gap-dec" class="btn secondary" style="padding: 1px 6px; font-size: 0.7rem; min-width: 24px; cursor: pointer; border-color: rgba(255,255,255,0.15);" title="Decrease Text Gap">G-</button>
                             <button id="dim-gap-inc" class="btn secondary" style="padding: 1px 6px; font-size: 0.7rem; min-width: 24px; cursor: pointer; border-color: rgba(255,255,255,0.15);" title="Increase Text Gap">G+</button>
                         </div>
                     </div>
-                    <button id="delete-selected-dim" class="btn secondary hidden" style="width: 100%; padding: 6px; font-size: 0.75rem; border-color: #ffaa00; color: #ffaa00; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; background: rgba(255, 170, 0, 0.05); margin-bottom: 6px;">
+                    <button id="delete-selected-dim" class="btn secondary hidden" style="width: 100%; padding: 6px; font-size: 0.75rem; border-color: rgba(255, 68, 68, 0.4); color: #ff6b6b; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; background: rgba(255, 68, 68, 0.05); margin-bottom: 6px;">
                         <i data-lucide="trash" style="width: 12px; height: 12px;"></i> Delete Selected
                     </button>
                     <button id="clear-custom-dims" class="btn secondary" style="width: 100%; padding: 5px; font-size: 0.75rem; border-color: rgba(255, 68, 68, 0.4); color: #ff6b6b; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; background: rgba(255, 68, 68, 0.05);">
@@ -512,6 +520,7 @@
                 </div>
             </div>
         </main>
+        </div>
     </div>
 
     <!-- Engineering Export Modal -->
@@ -616,7 +625,7 @@
     <script src="js/shapes-db.js?v=66.0"></script>
     <script src="js/cad-engine-v16-new.js?v=88.0"></script>
     <script src="js/sketch-processor.js?v=66.0"></script>
-    <script src="js/app-v16-new.js?v=104.0"></script>
+    <script src="js/app-v16-new.js?v=105.0"></script>
     <script>
         window.addEventListener("load", () => {
             if (window.lucide) {
