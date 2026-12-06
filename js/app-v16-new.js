@@ -8471,11 +8471,41 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
             
             // --- DRAW BORDERS ---
+            // Forest / brass accents stay thin so the sheet still prints cleanly on white paper.
+            const sheetGreen = [27, 67, 50];
+            const sheetBrass = [198, 161, 91];
+            const sheetBand = [232, 245, 236];
+            const sheetInk = [22, 32, 26];
+            const chamferRect = (x, y, w, h, c) => {
+                const k = Math.min(c, w / 5, h / 5);
+                doc.lines([
+                    [w - 2 * k, 0],
+                    [k, k],
+                    [0, h - 2 * k],
+                    [-k, k],
+                    [-(w - 2 * k), 0],
+                    [-k, -k],
+                    [0, -(h - 2 * k)],
+                    [k, -k]
+                ], x + k, y, [1, 1], 'S', true);
+            };
+            doc.setDrawColor(...sheetGreen);
+            doc.setLineWidth(0.55);
+            chamferRect(5, 5, 421.8, 269.4, 4.2);
+            doc.setLineWidth(0.18);
+            doc.rect(7, 7, 417.8, 265.4, 'S');
+            doc.setDrawColor(...sheetBrass);
+            doc.setLineWidth(0.15);
+            for (let t = 18; t < 421.8 - 14; t += 18) {
+                doc.line(5 + t, 5, 5 + t, 6.6);
+                doc.line(5 + t, 274.4, 5 + t, 272.8);
+            }
+            for (let t = 18; t < 269.4 - 14; t += 18) {
+                doc.line(5, 5 + t, 6.6, 5 + t);
+                doc.line(426.8, 5 + t, 425.2, 5 + t);
+            }
             doc.setDrawColor(0, 0, 0);
-            doc.setLineWidth(0.5);
-            doc.rect(5, 5, 421.8, 269.4, 'S'); // Outer border: 431.8 - 10 = 421.8, 279.4 - 10 = 269.4
-            doc.setLineWidth(0.2);
-            doc.rect(7, 7, 417.8, 265.4, 'S'); // Inner border: 431.8 - 14 = 417.8, 279.4 - 14 = 265.4
+            doc.setTextColor(0, 0, 0);
 
             // Input values are already resolved at the start of the function
 
@@ -13630,21 +13660,26 @@ document.addEventListener('DOMContentLoaded', () => {
             colX.push(tempX); // 424.8
             
             // Header Row (BILL OF MATERIAL)
-            doc.rect(bomX, bomY, bomW, 7.0, 'S');
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9.0);
+            doc.setFillColor(232, 245, 236);
+            doc.setDrawColor(27, 67, 50);
+            doc.setLineWidth(0.25);
+            doc.rect(bomX, bomY, bomW, 7.0, 'FD');
+            doc.setTextColor(27, 67, 50);
+            doc.setFont('courier', 'bold');
+            doc.setFontSize(8.0);
             doc.text("BILL OF MATERIAL", bomX + bomW / 2, bomY + 4.6, { align: "center" });
-            
-            // Underline for BILL OF MATERIAL
-            const textW = doc.getTextWidth("BILL OF MATERIAL");
-            doc.setLineWidth(0.2);
-            doc.line(bomX + bomW / 2 - textW / 2, bomY + 5.3, bomX + bomW / 2 + textW / 2, bomY + 5.3);
-            doc.setLineWidth(0.1);
+            doc.setDrawColor(198, 161, 91);
+            doc.setLineWidth(0.35);
+            doc.line(bomX, bomY + 7.0, bomX + bomW, bomY + 7.0);
             
             const subY = bomY + 7.0;
-            doc.rect(bomX, subY, bomW, 7.0, 'S');
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.5);
+            doc.setFillColor(244, 249, 245);
+            doc.setDrawColor(27, 67, 50);
+            doc.setLineWidth(0.15);
+            doc.rect(bomX, subY, bomW, 7.0, 'FD');
+            doc.setTextColor(27, 67, 50);
+            doc.setFont('courier', 'bold');
+            doc.setFontSize(6.2);
             
             // Column Headers
             doc.text("QTY", colX[0] + colW[0] / 2, subY + 2.8, { align: "center" });
@@ -13698,7 +13733,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const bentItems = consolidatedBomItems.filter(item => item.isBent && (typeof item.qty === 'number' ? item.qty > 0 : (item.qty === 'AR' || parseInt(item.qty) > 0)));
             
             const drawCellText = (text, startX, cellWidth, alignment = "left", isBold = false) => {
-                doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+                doc.setTextColor(22, 32, 26);
+                doc.setFont(alignment === 'center' ? 'courier' : 'helvetica', isBold ? 'bold' : 'normal');
                 let currentSize = 7.8;
                 doc.setFontSize(currentSize);
                 let textW = doc.getTextWidth(text);
@@ -13724,7 +13760,11 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             const drawRow = (item) => {
-                doc.rect(bomX, currentY, bomW, 5.5, 'S');
+                doc.setDrawColor(198, 214, 202);
+                doc.setLineWidth(0.12);
+                doc.line(bomX, currentY + 5.5, bomX + bomW, currentY + 5.5);
+                doc.setDrawColor(27, 67, 50);
+                doc.setLineWidth(0.1);
                 
                 // Qty
                 drawCellText(item.qty.toString(), colX[0], colW[0], "center");
@@ -13772,9 +13812,12 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // Draw Bent Items Divider & Items
             if (bentItems.length > 0 && currentY < 240) {
-                doc.rect(bomX, currentY, bomW, 5.5, 'S');
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7.8);
+                doc.setFillColor(244, 249, 245);
+                doc.setDrawColor(27, 67, 50);
+                doc.rect(bomX, currentY, bomW, 5.5, 'FD');
+                doc.setTextColor(27, 67, 50);
+                doc.setFont('courier', 'bold');
+                doc.setFontSize(6.4);
                 doc.text("BENT ITEMS (FABRICATED)", bomX + bomW / 2, currentY + 3.8, { align: "center" });
                 currentY += 5.5;
                 
@@ -13784,9 +13827,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             
             // Left blank - empty cells removed to save space and match clean AutoCAD styles
-            doc.setDrawColor(0, 0, 0);
-            doc.setLineWidth(0.2);
+            doc.setDrawColor(27, 67, 50);
+            doc.setLineWidth(0.3);
             doc.line(bomX, 7, bomX, currentY);
+            doc.line(bomX + bomW, 7, bomX + bomW, currentY);
+            doc.setDrawColor(0, 0, 0);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'normal');
 
             // Draw bottom-right details below the BOM box
             const bottomDetails = [];
@@ -13991,14 +14038,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const noteBoxW = 96.8; // Spans right title block (Drawing Details, Fab No, Sheet No section: 328 to 424.8)
             const noteBoxY = blockY - 6.0; // 238.4 mm
             const noteBoxH = 6.0;
-            doc.setLineWidth(0.35);
-            doc.setDrawColor(0, 0, 0);
-            doc.rect(noteBoxX, noteBoxY, noteBoxW, noteBoxH, 'S');
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(7.5);
+            doc.setLineWidth(0.28);
+            doc.setDrawColor(27, 67, 50);
+            doc.setFillColor(244, 249, 245);
+            doc.rect(noteBoxX, noteBoxY, noteBoxW, noteBoxH, 'FD');
+            doc.setTextColor(27, 67, 50);
+            doc.setFont('courier', 'bold');
+            doc.setFontSize(6.4);
             doc.text("NOTE: ALL MATERIAL ON CENTER U.N.O.", noteBoxX + noteBoxW / 2, noteBoxY + 4.2, { align: "center" });
 
-            // Left title-block cell, left blank
+            // Left title-block cell, left blank for future branding
+            doc.setDrawColor(27, 67, 50);
+            doc.setLineWidth(0.28);
             doc.roundedRect(7, blockY, 80, 28, 1, 1, 'S');
             // Drawing Log Cell: 89.0 to 189.0 (W = 100.0)
             doc.roundedRect(89, blockY, 100, 28, 1, 1, 'S');
@@ -14011,8 +14062,12 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.roundedRect(385, blockY + 14.75, 39.8, 13.25, 1, 1, 'S'); // Sheet
 
             // 2. Drawing Log / Revision Table Details
+            doc.setDrawColor(198, 161, 91);
+            doc.setLineWidth(0.3);
             doc.line(89, blockY + 4.5, 189, blockY + 4.5);
-            doc.setFont('helvetica', 'bold');
+            doc.setDrawColor(27, 67, 50);
+            doc.setTextColor(27, 67, 50);
+            doc.setFont('courier', 'bold');
             doc.setFontSize(5);
             doc.text("NO.", 92.5, blockY + 3, { align: "center" });
             doc.text("DATE", 106, blockY + 3, { align: "center" });
@@ -14024,7 +14079,8 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.line(177, blockY, 177, blockY + 28);
             
             const revRowY = blockY + 4.5;
-            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(22, 32, 26);
+            doc.setFont('courier', 'normal');
             doc.setFontSize(5);
             
             const isNumerical = /^\d+$/.test(revision);
@@ -14049,7 +14105,8 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.line(191, blockY + 16.8, 326, blockY + 16.8);
             doc.line(191, blockY + 22.4, 326, blockY + 22.4);
             
-            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(27, 67, 50);
+            doc.setFont('courier', 'bold');
             doc.setFontSize(5);
             doc.text("JOB NAME :", 193.5, blockY + 4.0);
             doc.text("ADDRESS :", 193.5, blockY + 9.6);
@@ -14057,6 +14114,7 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.text("GC :", 193.5, blockY + 20.8);
             doc.text("DESCRIPTION :", 193.5, blockY + 26.4);
             
+            doc.setTextColor(22, 32, 26);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(6);
             doc.text(jobName.toUpperCase(), 220, blockY + 4.0);
@@ -14072,29 +14130,33 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.line(328, blockY + 14.0, 383, blockY + 14.0);
             doc.line(328, blockY + 21.0, 383, blockY + 21.0);
             
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(7.5);
+            doc.setTextColor(27, 67, 50);
+            doc.setFont('courier', 'bold');
+            doc.setFontSize(6.2);
             doc.text("JOB NUMBER:", 330.5, blockY + 4.5);
-            doc.setFontSize(5.5);
+            doc.setFontSize(5.2);
             doc.text("DRAWN BY:", 330.5, blockY + 11.5);
             doc.text("CHECKED BY:", 330.5, blockY + 18.5);
             doc.text("DATE:", 330.5, blockY + 25.5);
             
+            doc.setTextColor(22, 32, 26);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(8.5);
             doc.text(jobNo.toUpperCase(), 356.5, blockY + 4.5);
-            doc.setFont('helvetica', 'normal');
+            doc.setFont('courier', 'normal');
             doc.setFontSize(6.5);
             doc.text(drawnBy.toUpperCase(), 356.5, blockY + 11.5);
             doc.text(checkedBy.toUpperCase(), 356.5, blockY + 18.5);
             doc.text(today, 356.5, blockY + 25.5);
 
             // 5. Fabrication & Sheet Details
-            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(27, 67, 50);
+            doc.setFont('courier', 'bold');
             doc.setFontSize(4);
             doc.text("FAB NUMBER:", 387, blockY + 3.5);
             doc.text("SHEET NUMBER:", 387, blockY + 18.25);
             
+            doc.setTextColor(22, 32, 26);
             doc.setFontSize(14);
             doc.setFont('helvetica', 'bold');
             doc.text(fabNo.toUpperCase(), 404.9, blockY + 10.5, { align: "center" });
@@ -19275,11 +19337,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF('landscape', 'mm', 'a4', true);
         
-        doc.setDrawColor(0, 0, 0);
-        doc.setLineWidth(0.5);
-        doc.rect(5, 5, 287, 200, 'S');
-        doc.setLineWidth(0.2);
+        doc.setDrawColor(27, 67, 50);
+        doc.setLineWidth(0.45);
+        doc.lines([
+            [287 - 8, 0], [4, 4], [0, 200 - 8], [-4, 4],
+            [-(287 - 8), 0], [-4, -4], [0, -(200 - 8)], [4, -4]
+        ], 9, 5, [1, 1], 'S', true);
+        doc.setLineWidth(0.18);
         doc.rect(7, 7, 283, 196, 'S');
+        doc.setDrawColor(198, 161, 91);
+        doc.setLineWidth(0.15);
+        for (let t = 16; t < 287 - 12; t += 16) {
+            doc.line(5 + t, 5, 5 + t, 6.5);
+            doc.line(5 + t, 205, 5 + t, 203.5);
+        }
+        for (let t = 16; t < 200 - 12; t += 16) {
+            doc.line(5, 5 + t, 6.5, 5 + t);
+            doc.line(292, 5 + t, 290.5, 5 + t);
+        }
+        doc.setDrawColor(27, 67, 50);
         
         const blockY = 175;
         
@@ -19288,11 +19364,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const noteBoxW = 87.5; // Spans right title block
         const noteBoxY = blockY - 6.0;
         const noteBoxH = 6.0;
-        doc.setLineWidth(0.35);
-        doc.setDrawColor(0, 0, 0);
-        doc.rect(noteBoxX, noteBoxY, noteBoxW, noteBoxH, 'S');
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(7.5);
+        doc.setLineWidth(0.28);
+        doc.setDrawColor(27, 67, 50);
+        doc.setFillColor(244, 249, 245);
+        doc.rect(noteBoxX, noteBoxY, noteBoxW, noteBoxH, 'FD');
+        doc.setTextColor(27, 67, 50);
+        doc.setFont('courier', 'bold');
+        doc.setFontSize(6.2);
         doc.text("NOTE: ALL MATERIAL ON CENTER U.N.O.", noteBoxX + noteBoxW / 2, noteBoxY + 4.2, { align: "center" });
         doc.rect(7, blockY, 68, 28, 'S');
         doc.rect(75, blockY, 70, 28, 'S');
@@ -19699,20 +19777,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const bomW = 55;
         const bomH = 10;
         
-        doc.setLineWidth(0.28);
-        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.25);
+        doc.setDrawColor(27, 67, 50);
+        doc.setFillColor(232, 245, 236);
         doc.rect(bomX, bomY, bomW, bomH, 'S');
-        doc.setFillColor(235, 238, 242);
         doc.rect(bomX, bomY, bomW, 5, 'FD');
+        doc.setDrawColor(198, 161, 91);
+        doc.setLineWidth(0.3);
         doc.line(bomX, bomY + 5, bomX + bomW, bomY + 5);
+        doc.setDrawColor(27, 67, 50);
         
         doc.line(bomX + 12, bomY, bomX + 12, bomY + bomH);
         doc.line(bomX + 20, bomY, bomX + 20, bomY + bomH);
         doc.line(bomX + 45, bomY, bomX + 45, bomY + bomH);
         
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(4.5);
-        doc.setTextColor(0, 0, 0);
+        doc.setFont('courier', 'bold');
+        doc.setFontSize(4.2);
+        doc.setTextColor(27, 67, 50);
         doc.text("MARK", bomX + 6, bomY + 3.5, { align: "center" });
         doc.text("QTY", bomX + 16, bomY + 3.5, { align: "center" });
         doc.text("DESCRIPTION", bomX + 32.5, bomY + 3.5, { align: "center" });
