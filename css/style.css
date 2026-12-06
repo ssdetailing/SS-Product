@@ -880,3 +880,177 @@ path[id*="wwm"], path[id*="meshpanel"], path[id*="wave"], path[id*="looseend"], 
         align-items: flex-start;
     }
 }
+
+/* Phone: elevation stays on screen, inputs scroll beneath it. */
+@media (max-width: 700px) {
+    html,
+    body {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
+    #app {
+        position: fixed;
+        inset: 0;
+        height: 100dvh;
+        max-height: 100dvh;
+        width: 100%;
+        overflow: hidden;
+        padding:
+            env(safe-area-inset-top)
+            env(safe-area-inset-right)
+            env(safe-area-inset-bottom)
+            env(safe-area-inset-left);
+    }
+
+    .app-header {
+        padding: 8px 12px;
+        gap: 8px;
+    }
+
+    .app-header h1 {
+        font-size: 1.05rem;
+    }
+
+    .brand-mark {
+        width: 32px;
+        height: 32px;
+    }
+
+    .app-header .status-indicator {
+        max-width: 42%;
+        font-size: 0.65rem;
+        line-height: 1.25;
+        text-align: right;
+        white-space: normal;
+    }
+
+    .workspace {
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    .viewport {
+        order: -1;
+        flex: 0 0 42dvh;
+        height: 42dvh;
+        min-height: 0;
+        max-height: 45dvh;
+        width: 100%;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+
+    .sidebar {
+        order: 0;
+        flex: 1 1 auto;
+        width: 100%;
+        max-height: none;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        border-right: none;
+        border-bottom: none;
+        box-shadow: none;
+        touch-action: pan-y;
+    }
+
+    .sidebar-content {
+        flex: none;
+        overflow: visible;
+        padding: 12px;
+    }
+
+    .outputs-card {
+        padding-bottom: 20px;
+    }
+
+    .view-header {
+        padding: 6px 8px;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+
+    .view-title {
+        flex: none;
+        font-size: 0.68rem;
+    }
+
+    .view-actions {
+        flex: 1 1 auto;
+        min-width: 0;
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        gap: 6px !important;
+        margin-right: 0;
+    }
+
+    .view-stats {
+        display: none;
+    }
+
+    #svg-container {
+        padding: 6px 4px !important;
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    #svg-container svg {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+    }
+
+    #bom-preview-panel {
+        position: static !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        flex: none !important;
+        margin: 0 12px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--bg-card) !important;
+    }
+
+    #bom-table-container {
+        overflow: visible !important;
+        max-height: none !important;
+    }
+
+    .input-group input,
+    .input-group select,
+    .balcony-wizard-card input,
+    .balcony-wizard-card select,
+    #wiz-active-set,
+    #wiz-drawing-base,
+    #wiz-set-qty {
+        min-height: 44px;
+        font-size: 16px;
+        padding: 10px 12px;
+    }
+
+    .btn,
+    .wiz-tab-btn,
+    .tool-btn {
+        min-height: 44px;
+    }
+
+    .wiz-tab-btn {
+        padding: 10px 4px !important;
+        font-size: 10px !important;
+    }
+
+    .outputs-card .btn {
+        min-height: 48px;
+    }
+}
