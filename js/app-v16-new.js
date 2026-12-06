@@ -8590,6 +8590,14 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.roundedRect(5, 5, 421.8, 269.4, 14, 14, 'S');
             doc.setLineWidth(0.2);
             doc.roundedRect(8, 8, 415.8, 263.4, 11, 11, 'S');
+            // Inner rule is the shared outer edge of the title block and the BOM.
+            const frameL = 8, frameT = 8, frameR = 423.8, frameB = 271.4, frameRds = 11;
+            const rightLimit = (y) => {
+                const cy = frameT + frameRds;
+                if (y >= cy - 0.05) return frameR;
+                const dy = y - cy;
+                return (frameR - frameRds) + Math.sqrt(Math.max(0, frameRds * frameRds - dy * dy));
+            };
             doc.setLineWidth(0.15);
             for (let t = 22; t < 421.8 - 22; t += 18) {
                 doc.line(5 + t, 5, 5 + t, 6.6);
@@ -13738,12 +13746,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // --- A. DRAW BOM BOX ---
-            const bomW = 147;
-            const bomX = 424.8 - bomW; // 277.8
-            const bomY = 7;
-            
-            // Column widths: Qty (11), Mark (15), Desc (34), Len (17), Steel (13), Finish (16), Remark (28), Weight (13)
-            const colW = [11, 15, 34, 17, 13, 16, 28, 13];
+            const bomX = 277.8;
+            const bomY = frameT;
+            // Column widths: Qty (11), Mark (15), Desc (34), Len (17), Steel (13), Finish (16), Remark (28), Weight (12)
+            // Right edge lands on the inner border instead of crossing it.
+            const colW = [11, 15, 34, 17, 13, 16, 28, 12];
+            const bomW = frameR - bomX;
             const colX = [];
             let tempX = bomX;
             for (let i = 0; i < colW.length; i++) {
@@ -13752,20 +13760,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             colX.push(tempX); // 424.8
             
-            // Header Row (BILL OF MATERIAL)
+            // Header row. Top and right edges are the inner border, drawn once.
             doc.setDrawColor(0, 0, 0);
             doc.setTextColor(0, 0, 0);
             doc.setLineWidth(0.45);
-            doc.rect(bomX, bomY, bomW, 7.0, 'S');
+            doc.line(bomX, bomY + 7.0, rightLimit(bomY + 7.0), bomY + 7.0);
             doc.setFont('courier', 'bold');
             doc.setFontSize(8.0);
             doc.text("BILL OF MATERIAL", bomX + bomW / 2, bomY + 4.6, { align: "center" });
-            doc.setLineWidth(0.45);
-            doc.line(bomX, bomY + 7.0, bomX + bomW, bomY + 7.0);
             
             const subY = bomY + 7.0;
             doc.setLineWidth(0.2);
-            doc.rect(bomX, subY, bomW, 7.0, 'S');
+            doc.line(bomX, subY + 7.0, frameR, subY + 7.0);
             doc.setFont('courier', 'bold');
             doc.setFontSize(6.2);
             
@@ -13915,9 +13921,8 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // Left blank - empty cells removed to save space and match clean AutoCAD styles
             doc.setDrawColor(0, 0, 0);
-            doc.setLineWidth(0.35);
-            doc.line(bomX, 7, bomX, currentY);
-            doc.line(bomX + bomW, 7, bomX + bomW, currentY);
+            doc.setLineWidth(0.45);
+            doc.line(bomX, bomY, bomX, currentY);
             doc.setDrawColor(0, 0, 0);
             doc.setTextColor(0, 0, 0);
             doc.setFont('helvetica', 'normal');
@@ -14133,19 +14138,26 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.setFontSize(6.4);
             doc.text("NOTE: ALL MATERIAL ON CENTER U.N.O.", noteBoxX + noteBoxW / 2, noteBoxY + 4.2, { align: "center" });
 
-            // Left title-block cell, left blank for future branding
+            // Title-block cells. Left, bottom, and right edges that lie on the inner
+            // border are not redrawn. The sheet's rounded corners stay the only corner.
             doc.setDrawColor(0, 0, 0);
             doc.setLineWidth(0.35);
-            doc.roundedRect(7, blockY, 80, 28, 2.5, 2.5, 'S');
-            // Drawing Log Cell: 89.0 to 189.0 (W = 100.0)
-            doc.roundedRect(89, blockY, 100, 28, 1, 1, 'S');
-            // Project Info Cell: 191.0 to 326.0 (W = 135.0)
-            doc.roundedRect(191, blockY, 135, 28, 1, 1, 'S');
-            // Drawing Details Cell: 328.0 to 383.0 (W = 55.0)
-            doc.roundedRect(328, blockY, 55, 28, 1, 1, 'S');
-            // Fabrication/Sheet Cells: 385.0 to 424.8 (W = 39.8)
-            doc.roundedRect(385, blockY, 39.8, 13.25, 1, 1, 'S'); // Fab
-            doc.roundedRect(385, blockY + 14.75, 39.8, 13.25, 1, 1, 'S'); // Sheet
+            doc.line(frameL, blockY, 87, blockY);
+            doc.line(87, blockY, 87, frameB);
+            doc.line(89, blockY, 189, blockY);
+            doc.line(89, blockY, 89, frameB);
+            doc.line(189, blockY, 189, frameB);
+            doc.line(191, blockY, 326, blockY);
+            doc.line(191, blockY, 191, frameB);
+            doc.line(326, blockY, 326, frameB);
+            doc.line(328, blockY, 383, blockY);
+            doc.line(328, blockY, 328, frameB);
+            doc.line(383, blockY, 383, frameB);
+            doc.line(385, blockY, frameR, blockY);
+            doc.line(385, blockY, 385, blockY + 13.25);
+            doc.line(385, blockY + 13.25, frameR, blockY + 13.25);
+            doc.line(385, blockY + 14.75, frameR, blockY + 14.75);
+            doc.line(385, blockY + 14.75, 385, frameB);
 
             // 2. Drawing Log / Revision Table Details
             doc.setDrawColor(0, 0, 0);
@@ -14159,9 +14171,9 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.text("DRAWING LOG", 146.5, blockY + 3, { align: "center" });
             doc.text("BY", 183, blockY + 3, { align: "center" });
             
-            doc.line(96, blockY, 96, blockY + 28);
-            doc.line(116, blockY, 116, blockY + 28);
-            doc.line(177, blockY, 177, blockY + 28);
+            doc.line(96, blockY, 96, frameB);
+            doc.line(116, blockY, 116, frameB);
+            doc.line(177, blockY, 177, frameB);
             
             const revRowY = blockY + 4.5;
             doc.setTextColor(0, 0, 0);
@@ -14245,7 +14257,7 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.setFontSize(14);
             doc.setFont('helvetica', 'bold');
             doc.text(fabNo.toUpperCase(), 404.9, blockY + 10.5, { align: "center" });
-            doc.text(drawingNo.toUpperCase(), 404.9, blockY + 25.25, { align: "center" });
+            doc.text(drawingNo.toUpperCase(), 404.9, blockY + 21.8, { align: "center" });
 
             if (isPreviewOnly) {
                 const blob = doc.output('blob');
@@ -19427,6 +19439,7 @@ document.addEventListener('DOMContentLoaded', () => {
         doc.roundedRect(5, 5, 287, 200, 12, 12, 'S');
         doc.setLineWidth(0.2);
         doc.roundedRect(8, 8, 281, 194, 9, 9, 'S');
+        const bpL = 8, bpT = 8, bpR = 289, bpB = 202, bpRds = 9;
         doc.setLineWidth(0.15);
         for (let t = 16; t < 287 - 12; t += 16) {
             doc.line(5 + t, 5, 5 + t, 6.5);
@@ -19452,10 +19465,14 @@ document.addEventListener('DOMContentLoaded', () => {
         doc.setFont('courier', 'bold');
         doc.setFontSize(6.2);
         doc.text("NOTE: ALL MATERIAL ON CENTER U.N.O.", noteBoxX + noteBoxW / 2, noteBoxY + 4.2, { align: "center" });
-        doc.rect(7, blockY, 68, 28, 'S');
-        doc.rect(75, blockY, 70, 28, 'S');
-        doc.rect(145, blockY, 120, 28, 'S');
-        doc.rect(265, blockY, 25, 28, 'S');
+        doc.setLineWidth(0.35);
+        doc.line(bpL, blockY, 75, blockY);
+        doc.line(75, blockY, 75, bpB);
+        doc.line(75, blockY, 145, blockY);
+        doc.line(145, blockY, 145, bpB);
+        doc.line(145, blockY, 265, blockY);
+        doc.line(265, blockY, 265, bpB);
+        doc.line(265, blockY, bpR, blockY);
         
         doc.setLineWidth(0.35);
         doc.line(75, blockY + 4.5, 145, blockY + 4.5);
@@ -19465,9 +19482,9 @@ document.addEventListener('DOMContentLoaded', () => {
         doc.text("DATE", 88.5, blockY + 3, { align: "center" });
         doc.text("DRAWING LOG", 116.5, blockY + 3, { align: "center" });
         doc.text("BY", 141, blockY + 3, { align: "center" });
-        doc.line(81, blockY, 81, blockY + 28);
-        doc.line(96, blockY, 96, blockY + 28);
-        doc.line(137, blockY, 137, blockY + 28);
+        doc.line(81, blockY, 81, bpB);
+        doc.line(96, blockY, 96, bpB);
+        doc.line(137, blockY, 137, bpB);
         
         const today = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
         doc.setFont('helvetica', 'normal');
