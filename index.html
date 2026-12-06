@@ -40,7 +40,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>SSD Railed</title>
-    <link rel="stylesheet" href="css/style.css?v=3">
+    <link rel="stylesheet" href="css/style.css?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -414,7 +414,9 @@
                     </div>
                 </div>
                 <div id="svg-container" style="flex: 1; display: flex;"></div>
-                <iframe id="pdf-preview-iframe" class="hidden" style="flex: 1; border: none; background: #fff; width: 100%; height: 100%;"></iframe>
+                <div id="pdf-preview-iframe" class="hidden pdf-preview-fit" style="flex: 1; border: none; background: #2b2b2b; width: 100%; height: 100%; min-height: 0;">
+                    <canvas id="pdf-preview-canvas"></canvas>
+                </div>
                 <!-- Floating BOM & Piece Marks Preview Panel -->
                 <div id="bom-preview-panel" style="background: rgba(26, 30, 38, 0.85); backdrop-filter: blur(10px); border-top: 1px solid var(--border-color); padding: 12px 20px; z-index: 10; display: flex; flex-direction: column; gap: 8px; max-height: 200px; transition: max-height 0.3s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 6px;">
@@ -625,7 +627,8 @@
     <script src="js/shapes-db.js?v=66.0"></script>
     <script src="js/cad-engine-v16-new.js?v=88.0"></script>
     <script src="js/sketch-processor.js?v=66.0"></script>
-    <script src="js/app-v16-new.js?v=105.0"></script>
+    <script src="js/lib/pdf.min.js?v=3.11.174"></script>
+    <script src="js/app-v16-new.js?v=106.0"></script>
     <script>
         window.addEventListener("load", () => {
             if (window.lucide) {
