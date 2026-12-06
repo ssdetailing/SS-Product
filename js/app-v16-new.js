@@ -2448,11 +2448,28 @@ document.addEventListener('DOMContentLoaded', () => {
                     URL.revokeObjectURL(activePdfPreviewUrl);
                     activePdfPreviewUrl = null;
                 }
-                pdfIframe.src = '';
+                clearFittedPdfPreview();
                 renderCurrentCAD();
             }
         });
     }
+
+    let pdfFitToken = 0;
+    let pdfFitDoc = null;
+    let pdfFitRenderTask = null;
+    if (pdfIframe && window.ResizeObserver) {
+        let fitResizeTimer = null;
+        new ResizeObserver(() => {
+            if (!pdfFitDoc || pdfIframe.classList.contains('hidden')) return;
+            clearTimeout(fitResizeTimer);
+            fitResizeTimer = setTimeout(() => { paintFittedPdfPage(); }, 60);
+        }).observe(pdfIframe);
+    }
+    window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+            if (pdfFitDoc && pdfIframe && !pdfIframe.classList.contains('hidden')) paintFittedPdfPage();
+        }, 200);
+    });
 
     // Advance Features Panel Toggle Button Listener
     const btnAdvanceFeatures = document.getElementById('btn-advance-features');
@@ -4965,6 +4982,103 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>`;
     }
 
+    function configurePdfJs() {
+        if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'js/lib/pdf.worker.min.js';
+        }
+    }
+
+    function clearFittedPdfPreview() {
+        pdfFitToken++;
+        if (pdfFitRenderTask) {
+            try { pdfFitRenderTask.cancel(); } catch (e) {}
+            pdfFitRenderTask = null;
+        }
+        if (pdfFitDoc) {
+            const doc = pdfFitDoc;
+            pdfFitDoc = null;
+            doc.destroy().catch(() => {});
+        }
+        const canvas = document.getElementById('pdf-preview-canvas');
+        if (canvas) {
+            canvas.width = 0;
+            canvas.height = 0;
+        }
+    }
+
+    async function showFittedPdfPreview(blobUrl) {
+        const token = ++pdfFitToken;
+        configurePdfJs();
+        if (!window.pdfjsLib) {
+            console.error('PDF.js failed to load; the sheet preview cannot be fitted.');
+            return;
+        }
+        let data;
+        try {
+            data = await (await fetch(blobUrl)).arrayBuffer();
+        } catch (e) {
+            console.error('Failed to read PDF preview', e);
+            return;
+        }
+        if (token !== pdfFitToken) return;
+        if (pdfFitRenderTask) {
+            try { pdfFitRenderTask.cancel(); } catch (e) {}
+            pdfFitRenderTask = null;
+        }
+        if (pdfFitDoc) {
+            const old = pdfFitDoc;
+            pdfFitDoc = null;
+            old.destroy().catch(() => {});
+        }
+        const pdf = await window.pdfjsLib.getDocument({ data }).promise;
+        if (token !== pdfFitToken) {
+            pdf.destroy().catch(() => {});
+            return;
+        }
+        pdfFitDoc = pdf;
+        await paintFittedPdfPage();
+    }
+
+    async function paintFittedPdfPage() {
+        const doc = pdfFitDoc;
+        const token = pdfFitToken;
+        if (!doc) return;
+        const host = document.getElementById('pdf-preview-iframe');
+        const canvas = document.getElementById('pdf-preview-canvas');
+        if (!host || !canvas) return;
+        const availW = host.clientWidth;
+        const availH = host.clientHeight;
+        if (availW < 8 || availH < 8) return;
+        const page = await doc.getPage(1);
+        if (token !== pdfFitToken || doc !== pdfFitDoc) return;
+        const base = page.getViewport({ scale: 1 });
+        const pad = 8;
+        const scale = Math.min((availW - pad) / base.width, (availH - pad) / base.height);
+        if (!(scale > 0) || !isFinite(scale)) return;
+        const viewport = page.getViewport({ scale });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(viewport.width * dpr));
+        canvas.height = Math.max(1, Math.floor(viewport.height * dpr));
+        canvas.style.width = Math.floor(viewport.width) + 'px';
+        canvas.style.height = Math.floor(viewport.height) + 'px';
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, viewport.width, viewport.height);
+        if (pdfFitRenderTask) {
+            try { pdfFitRenderTask.cancel(); } catch (e) {}
+        }
+        const task = page.render({ canvasContext: ctx, viewport });
+        pdfFitRenderTask = task;
+        try {
+            await task.promise;
+        } catch (e) {
+            if (!e || e.name !== 'RenderingCancelledException') console.error(e);
+        } finally {
+            if (pdfFitRenderTask === task) pdfFitRenderTask = null;
+        }
+    }
+
     let pdfPreviewDebounceTimer = null;
     function debouncedUpdatePdfPreview(delay = 200) {
         if (pdfPreviewDebounceTimer) clearTimeout(pdfPreviewDebounceTimer);
@@ -5039,14 +5153,11 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             
             if (result && result.blobUrl) {
-                const iframe = document.getElementById('pdf-preview-iframe');
-                if (iframe) {
-                    if (activePdfPreviewUrl) {
-                        URL.revokeObjectURL(activePdfPreviewUrl);
-                    }
-                    activePdfPreviewUrl = result.blobUrl;
-                    iframe.src = activePdfPreviewUrl;
+                if (activePdfPreviewUrl) {
+                    URL.revokeObjectURL(activePdfPreviewUrl);
                 }
+                activePdfPreviewUrl = result.blobUrl;
+                showFittedPdfPreview(activePdfPreviewUrl);
             }
         } catch (e) {
             console.error("Failed to generate real-time PDF preview:", e);
@@ -19867,7 +19978,7 @@ document.addEventListener('DOMContentLoaded', () => {
             URL.revokeObjectURL(activePdfPreviewUrl);
         }
         activePdfPreviewUrl = URL.createObjectURL(blob);
-        pdfIframe.src = activePdfPreviewUrl;
+        showFittedPdfPreview(activePdfPreviewUrl);
     }
 
     function openBasePlatePartsModal() {

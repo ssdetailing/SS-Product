@@ -825,6 +825,19 @@ path[id*="wwm"], path[id*="meshpanel"], path[id*="wave"], path[id*="looseend"], 
     fill: #C6A15B !important;
 }
 
+.pdf-preview-fit:not(.hidden) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#pdf-preview-canvas {
+    display: block;
+    background: #fff;
+}
+
 #bom-preview-panel {
     background: rgba(18, 22, 20, 0.94) !important;
     border-top: 1px solid var(--border-color) !important;
