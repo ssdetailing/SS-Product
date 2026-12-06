@@ -38,9 +38,9 @@
         }
     </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>SSD Railed</title>
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -632,6 +632,29 @@
                 lucide.createIcons();
             }
         });
+    </script>
+    <script>
+        (function () {
+            var mq = window.matchMedia('(max-width: 700px)');
+            var bom = document.getElementById('bom-preview-panel');
+            var sidebar = document.querySelector('.sidebar');
+            var outputs = document.querySelector('.outputs-card');
+            if (!bom || !sidebar || !outputs) return;
+            var anchor = document.createElement('span');
+            anchor.id = 'bom-anchor';
+            anchor.hidden = true;
+            bom.before(anchor);
+            function placeCutList() {
+                if (mq.matches) {
+                    if (bom.parentElement !== sidebar) sidebar.insertBefore(bom, outputs);
+                } else if (bom.previousSibling !== anchor) {
+                    anchor.after(bom);
+                }
+            }
+            if (mq.addEventListener) mq.addEventListener('change', placeCutList);
+            else if (mq.addListener) mq.addListener(placeCutList);
+            placeCutList();
+        })();
     </script>
 </body>
 </html>
